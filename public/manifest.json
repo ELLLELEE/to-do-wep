@@ -1,0 +1,19 @@
+{
+  "name": "Mini To Do",
+  "short_name": "Mini To Do",
+  "description": "노트북처럼 가볍게 쓰는 미니 할 일 앱입니다.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f2ec",
+  "theme_color": "#f5f2ec",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
