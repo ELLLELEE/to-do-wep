@@ -153,7 +153,7 @@ function drawWrappedText(context, text, x, y, maxWidth, lineHeight, maxLines = 3
   return Math.min(lines.length, maxLines) * lineHeight;
 }
 
-function createWallpaperDataUrl({ monthLabel, selectedDateLabel, goals, tasks }) {
+function createWallpaperDataUrl({ monthLabel, goals }) {
   const canvas = document.createElement("canvas");
   canvas.width = 1920;
   canvas.height = 1080;
@@ -184,30 +184,27 @@ function createWallpaperDataUrl({ monthLabel, selectedDateLabel, goals, tasks })
 
   const cardTop = 250;
   const cardHeight = 700;
-  const cardWidth = 780;
-  const gap = 80;
-  const leftX = 120;
-  const rightX = leftX + cardWidth + gap;
+  const cardWidth = 1220;
+  const cardX = 120;
 
-  [
-    [leftX, "월간 목표", `${goals.filter((goal) => goal.completed).length}/${goals.length} 완료`],
-    [rightX, "선택한 날짜 할 일", selectedDateLabel],
-  ].forEach(([x, title, subtitle]) => {
-    context.fillStyle = "rgba(255,255,255,0.68)";
-    context.beginPath();
-    context.roundRect(x, cardTop, cardWidth, cardHeight, 34);
-    context.fill();
-    context.strokeStyle = "rgba(255,255,255,0.95)";
-    context.lineWidth = 2;
-    context.stroke();
+  context.fillStyle = "rgba(255,255,255,0.68)";
+  context.beginPath();
+  context.roundRect(cardX, cardTop, cardWidth, cardHeight, 34);
+  context.fill();
+  context.strokeStyle = "rgba(255,255,255,0.95)";
+  context.lineWidth = 2;
+  context.stroke();
 
-    context.fillStyle = "#1c1917";
-    context.font = `700 46px ${fontFamily}`;
-    context.fillText(title, x + 52, cardTop + 82);
-    context.fillStyle = "#78716c";
-    context.font = `500 26px ${fontFamily}`;
-    context.fillText(subtitle, x + 52, cardTop + 126);
-  });
+  context.fillStyle = "#1c1917";
+  context.font = `700 54px ${fontFamily}`;
+  context.fillText("월간 목표", cardX + 58, cardTop + 92);
+  context.fillStyle = "#78716c";
+  context.font = `500 28px ${fontFamily}`;
+  context.fillText(
+    `${goals.filter((goal) => goal.completed).length}/${goals.length} 완료`,
+    cardX + 58,
+    cardTop + 140,
+  );
 
   function drawItems(items, x, y, emptyText, accentColor) {
     if (items.length === 0) {
@@ -228,7 +225,15 @@ function createWallpaperDataUrl({ monthLabel, selectedDateLabel, goals, tasks })
       context.font = `700 30px ${fontFamily}`;
       context.fillText(item.completed ? "✓" : "○", x + 78, cursorY + 44);
       context.font = `500 28px ${fontFamily}`;
-      const usedHeight = drawWrappedText(context, item.label, x + 130, cursorY + 43, 540, 34, 1);
+      const usedHeight = drawWrappedText(
+        context,
+        item.label,
+        x + 130,
+        cursorY + 43,
+        cardWidth - 240,
+        34,
+        1,
+      );
       cursorY += Math.max(78, usedHeight + 44);
     });
 
@@ -239,8 +244,7 @@ function createWallpaperDataUrl({ monthLabel, selectedDateLabel, goals, tasks })
     }
   }
 
-  drawItems(goals, leftX, cardTop + 170, "이 달의 목표가 없어요.", "#047857");
-  drawItems(tasks, rightX, cardTop + 170, "선택한 날짜에 할 일이 없어요.", "#1c1917");
+  drawItems(goals, cardX, cardTop + 190, "이 달의 목표가 없어요.", "#047857");
 
   context.fillStyle = "#57534e";
   context.font = `500 26px ${fontFamily}`;
@@ -436,9 +440,7 @@ export default function App() {
     try {
       const dataUrl = createWallpaperDataUrl({
         monthLabel,
-        selectedDateLabel,
         goals: selectedGoals,
-        tasks: selectedTasks,
       });
       await window.notebookWallpaper.setWallpaper(dataUrl);
       setWallpaperStatus("노트북 배경화면으로 설정했어요.");
@@ -760,6 +762,18 @@ export default function App() {
                   onToggle={toggleGoal}
                   onDelete={deleteGoal}
                 />
+                <button
+                  onClick={submitWallpaper}
+                  className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1f2933] px-5 font-semibold text-white shadow-md shadow-stone-900/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#111827] active:translate-y-0"
+                >
+                  <Send size={18} />
+                  월간 목표를 노트북 배경화면으로 설정
+                </button>
+                {wallpaperStatus && (
+                  <p className="mt-3 rounded-2xl bg-white/65 px-4 py-3 text-center text-sm font-medium text-stone-600">
+                    {wallpaperStatus}
+                  </p>
+                )}
               </section>
 
               <section className="rounded-[1.25rem] border border-stone-200/80 bg-[linear-gradient(180deg,#fffefa_0%,#fbf7ef_100%)] p-5 shadow-inner sm:p-7">
@@ -834,18 +848,6 @@ export default function App() {
                   ))}
                 </nav>
 
-                <button
-                  onClick={submitWallpaper}
-                  className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#1f2933] px-5 font-semibold text-white shadow-md shadow-stone-900/15 transition duration-200 hover:-translate-y-0.5 hover:bg-[#111827] active:translate-y-0"
-                >
-                  <Send size={18} />
-                  제출하고 노트북 배경화면으로 설정
-                </button>
-                {wallpaperStatus && (
-                  <p className="mt-3 rounded-2xl bg-white/65 px-4 py-3 text-center text-sm font-medium text-stone-600">
-                    {wallpaperStatus}
-                  </p>
-                )}
               </section>
             </div>
           </div>

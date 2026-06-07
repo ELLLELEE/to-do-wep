@@ -3,8 +3,6 @@ const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
-const isDev = !app.isPackaged;
-
 app.setName("Notebook Todo");
 app.setPath("userData", path.join(app.getPath("appData"), "Notebook Todo"));
 
@@ -26,9 +24,6 @@ function createWindow() {
 
   mainWindow.loadFile(path.join(__dirname, "..", "dist", "index.html"));
 
-  if (isDev) {
-    mainWindow.webContents.openDevTools({ mode: "detach" });
-  }
 }
 
 function setWindowsWallpaper(imagePath) {
